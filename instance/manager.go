@@ -17,7 +17,7 @@ import (
 	vsutil "copilot-go/copilot"
 	"copilot-go/store"
 
-	sdk "github.com/github/copilot-sdk/go"
+	sdk "github.com/microsoft/copilot-sdk/go/v2"
 )
 
 type ProxyInstance struct {
@@ -76,8 +76,11 @@ func StartInstance(account store.Account) error {
 
 	// Start official Copilot CLI SDK client
 	sdkClient := sdk.NewClient(&sdk.ClientOptions{
-		GitHubToken:     account.GithubToken,
-		UseLoggedInUser: sdk.Bool(false),
+		GitHub: sdk.ClientGitHubOptions{
+			Token:           account.GithubToken,
+			UseLoggedInUser: sdk.Bool(false),
+		},
+		Mode: sdk.ModeCodingAgent,
 	})
 	if err := sdkClient.Start(context.Background()); err != nil {
 		return fmt.Errorf("SDK client failed to start for %s: %w", account.Name, err)
@@ -400,7 +403,7 @@ func fetchSDKModels(ctx context.Context, sdkClient *sdk.Client, state *config.St
 
 // sdkModelsToResponse converts SDK model infos to the OpenAI-style model list
 // served by /v1/models.
-func sdkModelsToResponse(models []sdk.ModelInfo) *config.ModelsResponse {
+func sdkModelsToResponse(models []sdk.Model) *config.ModelsResponse {
 	resp := &config.ModelsResponse{Object: "list", Data: make([]config.ModelEntry, 0, len(models))}
 	for _, m := range models {
 		entry := config.ModelEntry{
@@ -410,14 +413,19 @@ func sdkModelsToResponse(models []sdk.ModelInfo) *config.ModelsResponse {
 			Name:    m.Name,
 		}
 		limits := config.ModelLimits{}
-		if m.Capabilities.Limits.MaxPromptTokens != nil {
-			limits.MaxPromptTokens = *m.Capabilities.Limits.MaxPromptTokens
-		}
-		if m.Capabilities.Limits.MaxContextWindowTokens != nil {
-			limits.MaxContextWindow = *m.Capabilities.Limits.MaxContextWindowTokens
+		if m.Capabilities.Limits != nil {
+			if m.Capabilities.Limits.MaxPromptTokens != nil {
+				limits.MaxPromptTokens = int(*m.Capabilities.Limits.MaxPromptTokens)
+			}
+			if m.Capabilities.Limits.MaxContextWindowTokens != nil {
+				limits.MaxContextWindow = int(*m.Capabilities.Limits.MaxContextWindowTokens)
+			}
 		}
 		if limits != (config.ModelLimits{}) {
 			entry.Capabilities = &config.ModelCapabilities{Type: "chat", Limits: limits}
+		}
+		if m.Vendor != nil {
+			entry.Vendor = *m.Vendor
 		}
 		resp.Data = append(resp.Data, entry)
 	}

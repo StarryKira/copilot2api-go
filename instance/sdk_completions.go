@@ -12,7 +12,7 @@ import (
 
 	"copilot-go/anthropic"
 
-	sdk "github.com/github/copilot-sdk/go"
+	sdk "github.com/microsoft/copilot-sdk/go/v2"
 )
 
 // Pseudo-MCP tool-call protocol markers. The official Copilot CLI SDK runs its
@@ -56,14 +56,20 @@ func SDKDoCompletions(ctx context.Context, sdkClient *sdk.Client, bodyBytes []by
 		system = "You are a helpful assistant."
 	}
 
-	sessionCfg := &sdk.SessionConfig{
-		Model:               req.Model,
-		Streaming:           sdk.Bool(req.Stream),
-		OnPermissionRequest: sdk.PermissionHandler.ApproveAll,
+	sessionCfg := &sdk.CreateSessionOptions{
+		Model: req.Model,
+		Events: sdk.SessionEventOptions{
+			Streaming: sdk.Bool(req.Stream),
+		},
+		Permissions: sdk.SessionPermissionOptions{
+			OnRequest: sdk.PermissionHandler.ApproveAll,
+		},
 		// We are a stateless proxy: the SDK must never run its own built-in or
 		// MCP tools against the host. Tool calls are surfaced to the client via
 		// the [mcp.result] text protocol instead.
-		ExcludedTools: sdk.NewToolSet().AddBuiltIn("*").AddMCP("*").ToSlice(),
+		Tools: sdk.SessionToolOptions{
+			ExcludedTools: sdk.NewToolSet().AddBuiltIn("*").AddMCP("*").ToSlice(),
+		},
 		SystemMessage: &sdk.SystemMessageConfig{
 			Content: system,
 			Mode:    "replace",
