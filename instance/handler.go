@@ -15,7 +15,7 @@ import (
 	"copilot-go/store"
 
 	"github.com/gin-gonic/gin"
-	sdk "github.com/github/copilot-sdk/go"
+	sdk "github.com/microsoft/copilot-sdk/go/v2"
 )
 
 // DoCompletionsProxy performs the upstream request for completions via the official SDK.

@@ -8,7 +8,7 @@
 
 ## English
 
-A GitHub Copilot API proxy built on the **official [GitHub Copilot CLI SDK](https://github.com/github/copilot-sdk)**. Exposes Copilot as OpenAI and Anthropic compatible API services with a multi-account web console for management and load balancing.
+A GitHub Copilot API proxy built on the **official [GitHub Copilot CLI SDK](https://github.com/microsoft/copilot-sdk)**. Exposes Copilot as OpenAI and Anthropic compatible API services with a multi-account web console for management and load balancing.
 
 > **Note**: Requires an active GitHub Copilot subscription. Please review [GitHub Copilot Terms](https://docs.github.com/en/site-policy/github-terms/github-copilot-product-specific-terms) before use.
 
@@ -266,7 +266,7 @@ MIT
 
 ## 中文
 
-基于官方 **[GitHub Copilot CLI SDK](https://github.com/github/copilot-sdk)** 构建的 Copilot API 代理服务，支持多账号 Web 管理、负载均衡，将 Copilot 转为 OpenAI/Anthropic 兼容接口。
+基于官方 **[GitHub Copilot CLI SDK](https://github.com/microsoft/copilot-sdk)** 构建的 Copilot API 代理服务，支持多账号 Web 管理、负载均衡，将 Copilot 转为 OpenAI/Anthropic 兼容接口。
 
 > **说明**：需要有效的 GitHub Copilot 订阅。使用前请阅读 [GitHub Copilot 条款](https://docs.github.com/en/site-policy/github-terms/github-copilot-product-specific-terms)。
 

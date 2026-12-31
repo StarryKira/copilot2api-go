@@ -7,7 +7,7 @@ COPY web/ ./
 RUN bun run build
 
 # Stage 2: Build Go binary (with embedded Copilot CLI)
-FROM golang:1.25-alpine AS backend
+FROM golang:1.26-bookworm AS backend
 WORKDIR /app
 COPY go.mod go.sum ./
 RUN go mod download
@@ -24,6 +24,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
   && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY --from=backend /app/copilot-go .
+RUN ./copilot-go -h >/dev/null
 
 EXPOSE 3000 4141
 VOLUME /root/.local/share/copilot-api

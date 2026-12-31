@@ -3,18 +3,18 @@ package instance
 import (
 	"testing"
 
-	sdk "github.com/github/copilot-sdk/go"
+	sdk "github.com/microsoft/copilot-sdk/go/v2"
 )
 
 func TestSDKModelsToResponse(t *testing.T) {
-	prompt := 128000
-	window := 200000
-	models := []sdk.ModelInfo{
+	prompt := int64(128000)
+	window := int64(200000)
+	models := []sdk.Model{
 		{
 			ID:   "claude-opus-4.8",
 			Name: "Claude Opus 4.8",
 			Capabilities: sdk.ModelCapabilities{
-				Limits: sdk.ModelLimits{
+				Limits: &sdk.ModelCapabilitiesLimits{
 					MaxPromptTokens:        &prompt,
 					MaxContextWindowTokens: &window,
 				},
@@ -33,8 +33,8 @@ func TestSDKModelsToResponse(t *testing.T) {
 		t.Fatalf("unexpected first entry: %+v", first)
 	}
 	if first.Capabilities == nil ||
-		first.Capabilities.Limits.MaxPromptTokens != prompt ||
-		first.Capabilities.Limits.MaxContextWindow != window {
+		first.Capabilities.Limits.MaxPromptTokens != int(prompt) ||
+		first.Capabilities.Limits.MaxContextWindow != int(window) {
 		t.Fatalf("limits not carried over: %+v", first.Capabilities)
 	}
 
